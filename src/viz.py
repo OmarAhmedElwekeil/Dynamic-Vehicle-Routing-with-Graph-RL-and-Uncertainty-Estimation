@@ -176,6 +176,11 @@ def animate_days(recs, cfg, path=None, step=3.0, fps=10):
     anim = FuncAnimation(fig, frame, frames=len(times), interval=1000 / fps)
     if path:
         from matplotlib.animation import writers
+        try:  # ffmpeg shipped as a pip package, if installed
+            import imageio_ffmpeg
+            matplotlib.rcParams["animation.ffmpeg_path"] = imageio_ffmpeg.get_ffmpeg_exe()
+        except Exception:
+            pass
         if path.endswith(".mp4") and not writers.is_available("ffmpeg"):
             path = path[:-4] + ".gif"  # no ffmpeg: save a GIF instead
         anim.save(path, writer="ffmpeg" if path.endswith(".mp4") else "pillow", fps=fps, dpi=90)
