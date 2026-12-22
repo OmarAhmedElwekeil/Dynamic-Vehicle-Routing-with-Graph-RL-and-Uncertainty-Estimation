@@ -180,3 +180,125 @@ def animate_days(recs, cfg, path=None, step=3.0, fps=10):
             path = path[:-4] + ".gif"  # no ffmpeg: save a GIF instead
         anim.save(path, writer="ffmpeg" if path.endswith(".mp4") else "pillow", fps=fps, dpi=90)
     return fig, anim, path
+
+
+# ----------------------------------------------------------------------------
+# Demo helpers used by the notebook and scripts/demo.py
+# ----------------------------------------------------------------------------
+POLICY_TITLES = {"mlp": "PPO + MLP", "gat": "PPO + GAT", "gat_unc": "PPO + GAT + uncertainty"}
+
+
+def load_policy(kind, ckpt_path, cfg, unc_path):
+    """Greedy policy from a saved checkpoint (CPU, offline)."""
+    import torch
+    from . import uncertainty as U
+    from .models import build_model
+    ck = torch.load(ckpt_path, map_location="cpu", weights_only=False)
+    model = build_model(kind, cfg).eval()
+    model.load_state_dict(ck["model"])
+
+    @torch.no_grad()
+    def act(env, obs):
+        logits, _ = model(obs)
+        return logits.argmax(1)
+
+    unc_fn = U.make_unc_fn(U.load(unc_path), cfg) if kind == "gat_unc" else None
+    return act, unc_fn
+
+
+def typical_instance(data, cfg, act, unc_fn, candidates=30, seed=0):
+    """The instance whose model-vs-NN gap in served orders is closest to the
+    average gap over random candidates (a typical day, not a cherry-picked one)."""
+    from .baselines import nearest_neighbor_act
+    rng = np.random.default_rng(seed)
+    idx = rng.choice(data["demand"].shape[0], min(candidates, data["demand"].shape[0]), replace=False)
+    gaps = np.array([record_day(data, int(i), cfg, act, unc_fn)["metrics"]["served"]
+                     - record_day(data, int(i), cfg, nearest_neighbor_act)["metrics"]["served"] for i in idx])
+    return int(idx[np.argmin(np.abs(gaps - gaps.mean()))]), float(gaps.mean())
+
+
+def snapshots(recs, cfg, times, path=None):
+    fig, axes = plt.subplots(len(recs), len(times), figsize=(4.2 * len(times), 5.0 * len(recs)))
+    axes = np.atleast_2d(axes)
+    for r, (title, rec) in enumerate(recs):
+        for c, tau in enumerate(times):
+            draw_day(axes[r, c], rec, tau, cfg, title)
+    fig.legend(handles=legend_handles(), loc="lower center", ncol=6, fontsize=9, frameon=False)
+    fig.tight_layout(rect=(0, 0.04, 1, 1))
+    if path:
+        fig.savefig(path, dpi=110)
+    return fig
+
+
+# ----------------------------------------------------------------------------
+# Result plots used by results.ipynb
+# ----------------------------------------------------------------------------
+METHOD_ORDER = ["nn", "ortools", "mlp", "gat", "gat_unc"]
+METHOD_COLORS = {"nn": "#adb5bd", "ortools": "#495057", "mlp": "#4dabf7", "gat": "#1c7ed6", "gat_unc": "#e8590c"}
+SET_TITLES = {"test": "normal day", "test_more": "more orders (30)", "test_traffic": "worse traffic"}
+
+
+def bar_metric(summary, metric, ylabel, path=None):
+    sets = [s for s in ["test", "test_more", "test_traffic"] if any(r["set"] == s for r in summary)]
+    fig, axes = plt.subplots(1, len(sets), figsize=(4.3 * len(sets), 3.6), sharey=True)
+    axes = np.atleast_1d(axes)
+    for ax, s in zip(axes, sets):
+        rows = {r["key"]: r for r in summary if r["set"] == s}
+        keys = [k for k in METHOD_ORDER if k in rows and metric in rows[k]]
+        vals = [rows[k][metric] for k in keys]
+        errs = [rows[k].get(metric + "_std", 0) for k in keys]
+        ax.bar(range(len(keys)), vals, yerr=errs, color=[METHOD_COLORS[k] for k in keys], capsize=4)
+        ax.set_xticks(range(len(keys)))
+        ax.set_xticklabels([rows[k]["method"].replace("PPO + ", "PPO+\n").replace(" re-planning", "")
+                            for k in keys], fontsize=8)
+        ax.set_title(SET_TITLES[s], fontsize=10)
+        for i, v in enumerate(vals):
+            ax.text(i, v, f"{v:.1f}", ha="center", va="bottom", fontsize=8)
+    axes[0].set_ylabel(ylabel)
+    fig.tight_layout()
+    if path:
+        fig.savefig(path, dpi=120)
+    return fig
+
+
+def learning_curves(logs, path=None):
+    """logs: {kind: [DataFrame-like dict of lists per seed]} with update, val_served_pct."""
+    fig, ax = plt.subplots(1, 2, figsize=(11, 3.8))
+    for kind, runs in logs.items():
+        for k, (col, a) in enumerate([("val_served_pct", ax[0]), ("val_distance", ax[1])]):
+            curves = [(np.array(r["update"]), np.array(r[col])) for r in runs if len(r[col])]
+            if not curves:
+                continue
+            m = min(len(c[0]) for c in curves)
+            x = curves[0][0][:m]
+            y = np.stack([c[1][:m] for c in curves])
+            a.plot(x, y.mean(0), color=METHOD_COLORS[kind], label=f"{POLICY_TITLES[kind]} ({len(curves)} seeds)")
+            if len(curves) > 1:
+                a.fill_between(x, y.mean(0) - y.std(0), y.mean(0) + y.std(0), color=METHOD_COLORS[kind], alpha=0.2)
+    ax[0].set_ylabel("validation: orders served (%)")
+    ax[1].set_ylabel("validation: distance")
+    for a in ax:
+        a.set_xlabel("PPO update")
+        a.grid(alpha=0.3)
+    ax[0].legend(fontsize=8)
+    fig.tight_layout()
+    if path:
+        fig.savefig(path, dpi=120)
+    return fig
+
+
+def calibration_plot(reports, path=None):
+    fig, ax = plt.subplots(figsize=(4.4, 4))
+    ax.plot([0.4, 1], [0.4, 1], "k--", lw=1, label="perfect")
+    for name, rep in reports.items():
+        ps = sorted(float(k) for k in rep["coverage"])
+        ax.plot(ps, [rep["coverage"][str(p)] for p in ps], "o-", label=f"{name} (error {rep['calibration_error']:.3f})")
+    ax.set_xlabel("promised interval coverage")
+    ax.set_ylabel("actual coverage")
+    ax.set_title("Travel-time uncertainty calibration", fontsize=10)
+    ax.legend(fontsize=8)
+    ax.grid(alpha=0.3)
+    fig.tight_layout()
+    if path:
+        fig.savefig(path, dpi=120)
+    return fig

@@ -1,0 +1,73 @@
+{
+ "device": "NVIDIA L40S",
+ "num_envs": 512,
+ "rollout_steps": 64,
+ "minibatch": 2048,
+ "simulator": {
+  "512": 65006,
+  "2048": 199740,
+  "8192": 879848
+ },
+ "training": {
+  "fp32": {
+   "mlp": {
+    "sec_per_update": 0.9474093730000087,
+    "decisions_per_s": 34586.94935246297
+   },
+   "gat": {
+    "sec_per_update": 2.5972707560000003,
+    "decisions_per_s": 12616.320391049749
+   },
+   "gat_unc": {
+    "sec_per_update": 2.8250255756666625,
+    "decisions_per_s": 11599.187024091723
+   },
+   "minutes_all_9_runs": 95.54558557000007
+  },
+  "bf16": {
+   "mlp": {
+    "sec_per_update": 0.9907919243333367,
+    "decisions_per_s": 33072.534399236494
+   },
+   "gat": {
+    "sec_per_update": 2.21453975033333,
+    "decisions_per_s": 14796.754041135544
+   },
+   "gat_unc": {
+    "sec_per_update": 2.4872446276666644,
+    "decisions_per_s": 13174.417841939552
+   },
+   "minutes_all_9_runs": 85.38864453499995
+  },
+  "compile": {
+   "mlp": {
+    "sec_per_update": 0.7809705186666728,
+    "decisions_per_s": 41958.04990941759
+   },
+   "gat": {
+    "sec_per_update": 1.4900198313333324,
+    "decisions_per_s": 21991.653608179036
+   },
+   "gat_unc": {
+    "sec_per_update": 1.748815357333342,
+    "decisions_per_s": 18737.255401259656
+   },
+   "minutes_all_9_runs": 60.297085610000195
+  },
+  "bf16+compile": {
+   "mlp": {
+    "sec_per_update": 0.8342520486666748,
+    "decisions_per_s": 39278.2973111912
+   },
+   "gat": {
+    "sec_per_update": 1.0941682926666658,
+    "decisions_per_s": 29947.861055394926
+   },
+   "gat_unc": {
+    "sec_per_update": 1.3740523469999932,
+    "decisions_per_s": 23847.70862008517
+   },
+   "minutes_all_9_runs": 49.53709032500001
+  }
+ }
+}
