@@ -254,7 +254,7 @@ def bar_metric(summary, metric, ylabel, path=None):
         errs = [rows[k].get(metric + "_std", 0) for k in keys]
         ax.bar(range(len(keys)), vals, yerr=errs, color=[METHOD_COLORS[k] for k in keys], capsize=4)
         ax.set_xticks(range(len(keys)))
-        ax.set_xticklabels([rows[k]["method"].replace("PPO + ", "PPO+\n").replace(" re-planning", "")
+        ax.set_xticklabels([rows[k]["method"].replace("PPO + ", "PPO+\n").replace(" re-planning", "").replace("Nearest ", "Nearest\n")
                             for k in keys], fontsize=8)
         ax.set_title(SET_TITLES[s], fontsize=10)
         for i, v in enumerate(vals):

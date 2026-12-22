@@ -1,0 +1,61 @@
+{
+ "started": "02:04:59",
+ "deadline": "03:44:59",
+ "runs": {
+  "mlp_s1": {
+   "start": "02:04:59",
+   "limit_min": 11.11,
+   "end": "02:11:44",
+   "returncode": 0
+  },
+  "gat_s1": {
+   "start": "02:11:44",
+   "limit_min": 11.66,
+   "end": "02:20:30",
+   "returncode": 0
+  },
+  "gat_unc_s1": {
+   "start": "02:20:30",
+   "limit_min": 12.07,
+   "end": "02:30:04",
+   "returncode": 0
+  },
+  "mlp_s2": {
+   "start": "02:30:04",
+   "limit_min": 12.49,
+   "end": "02:36:47",
+   "returncode": 0
+  },
+  "gat_s2": {
+   "start": "02:36:47",
+   "limit_min": 13.64,
+   "end": "02:46:02",
+   "returncode": 0
+  },
+  "gat_unc_s2": {
+   "start": "02:46:02",
+   "limit_min": 14.74,
+   "end": "02:56:13",
+   "returncode": 0
+  },
+  "mlp_s3": {
+   "start": "02:56:13",
+   "limit_min": 16.26,
+   "end": "03:03:19",
+   "returncode": 0
+  },
+  "gat_s3": {
+   "start": "03:03:19",
+   "limit_min": 20.84,
+   "end": "03:12:42",
+   "returncode": 0
+  },
+  "gat_unc_s3": {
+   "start": "03:12:42",
+   "limit_min": 32.28,
+   "end": "03:22:31",
+   "returncode": 0
+  }
+ },
+ "finished": "03:22:31"
+}

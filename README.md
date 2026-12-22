@@ -97,3 +97,18 @@ at minute 480 and vans drive back.
 * The policies were trained with 20 customers and evaluated at 30 customers without retraining.
 * OR-Tools plans with expected travel times at the moment of re-planning and a 0.5 s time limit per
   re-plan; a longer limit or a time-dependent model would make it stronger.
+
+## Results at a glance
+
+500 test days, same traffic for every method; PPO = mean ± std over 3 seeds. Full report: [REPORT.md](REPORT.md).
+
+| Method | Served, normal day | Served, 30 customers | Served, worse traffic |
+|---|---|---|---|
+| Nearest Neighbor | 56.7% | 43.1% | 55.3% |
+| OR-Tools re-planning | 85.8% | 73.7% | 81.3% |
+| PPO + MLP | 87.4 ± 0.6% | 77.0 ± 0.3% | 83.3 ± 0.5% |
+| **PPO + GAT** | **92.5 ± 0.2%** | **81.3 ± 0.1%** | **88.2 ± 0.4%** |
+| PPO + GAT + uncertainty | 92.1 ± 0.1% | 80.9 ± 0.3% | 87.7 ± 0.2% |
+
+The graph encoder gives the biggest gain; the uncertainty features did not improve service (slightly
+fewer orders, slightly less distance). Demo video: [results/videos/demo.mp4](results/videos/demo.mp4).

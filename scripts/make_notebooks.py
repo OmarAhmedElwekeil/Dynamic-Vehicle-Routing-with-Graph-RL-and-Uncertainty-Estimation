@@ -19,10 +19,15 @@ import numpy as np, torch
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
-from IPython.display import Markdown, Video, display
+from IPython.display import Image, Markdown, Video, display
 from src.config import load_config, resolve
 torch.set_num_threads(4)
-cfg = load_config()"""
+cfg = load_config()
+
+def show(fig, path):
+    fig.savefig(path, dpi=120, bbox_inches='tight')
+    plt.close(fig)
+    display(Image(filename=path))"""
 
 
 def md(s):
@@ -67,9 +72,7 @@ for title, rec in recs:
 display(Markdown('\\n'.join(rows)))"""),
         md("## 3. Snapshots through the day\nClock starts at 08:00. Lines are the roads each van has driven so far."),
         code("""end = max(rec['end'] for _, rec in recs)
-fig = snapshots(recs, cfg, [60, 180, 300, end], path=resolve('results/figures/demo_snapshots.png'))
-plt.show()
-display(fig)"""),
+show(snapshots(recs, cfg, [60, 180, 300, end]), resolve('results/figures/demo_snapshots.png'))"""),
         md("## 4. The whole day as a video\nThe video is also saved to `results/videos/demo.mp4`."),
         code("""os.makedirs(resolve('results/videos'), exist_ok=True)
 fig, anim, path = animate_days(recs, cfg, path=resolve('results/videos/demo.mp4'), step=3.0, fps=10)
@@ -90,19 +93,38 @@ def results_notebook():
            "* **worse traffic** – the same days, but traffic is 50% heavier than the policies expect\n\n"
            "PPO models: mean ± standard deviation over the finished training seeds."),
         code(SETUP + """
+import glob
 from src.viz import bar_metric, calibration_plot, learning_curves
 summary = json.load(open(resolve('results/summary.json')))
 display(Markdown(open(resolve('results/summary.md')).read()))"""),
         md("## Orders served\nHigher is better."),
-        code("fig = bar_metric(summary, 'served_pct', 'orders served (%)', path=resolve('results/figures/served.png'))\ndisplay(fig)"),
+        code("show(bar_metric(summary, 'served_pct', 'orders served (%)'), resolve('results/figures/served.png'))"),
         md("## Distance driven\nLower is better, but only meaningful next to orders served: driving less while losing "
            "more orders is not an improvement."),
-        code("fig = bar_metric(summary, 'distance', 'distance per day', path=resolve('results/figures/distance.png'))\ndisplay(fig)"),
+        code("show(bar_metric(summary, 'distance', 'distance per day'), resolve('results/figures/distance.png'))"),
         md("## Order-to-delivery time\nMinutes from the moment an order appears to the moment it is handed over "
            "(served orders only)."),
-        code("fig = bar_metric(summary, 'delivery_time', 'minutes', path=resolve('results/figures/delivery_time.png'))\ndisplay(fig)"),
+        code("show(bar_metric(summary, 'delivery_time', 'minutes'), resolve('results/figures/delivery_time.png'))"),
+        md("## By layout (normal test days)\nOrders served (%) for random, clustered and mixed customer layouts."),
+        code("""from src import data as D
+test = D.load_split(resolve('data/full/test.npz'))
+cls = test['cls']
+names = {'nn': 'Nearest Neighbor', 'ortools': 'OR-Tools', 'mlp': 'PPO + MLP', 'gat': 'PPO + GAT', 'gat_unc': 'PPO + GAT + unc.'}
+rows = ['| method | random | clustered | mixed |', '|---|---|---|---|']
+for key, name in names.items():
+    files = sorted(glob.glob(resolve(f'results/raw/{key}_s*_test.json')))
+    if not files:
+        continue
+    per = []
+    for f in files:
+        r = json.load(open(f))['per_instance']
+        inst, served = np.array(r['inst'], dtype=int), np.array(r['served_pct'])
+        per.append([served[cls[inst] == k].mean() for k in range(3)])
+    per = np.array(per)
+    rows.append(f'| {name} | ' + ' | '.join(f'{per[:, k].mean():.1f}' for k in range(3)) + ' |')
+display(Markdown('\\n'.join(rows)))"""),
         md("## Learning curves (validation set)"),
-        code("""import csv, glob
+        code("""import csv
 logs = {}
 for kind in ['mlp', 'gat', 'gat_unc']:
     runs = []
@@ -113,15 +135,13 @@ for kind in ['mlp', 'gat', 'gat_unc']:
                      'val_distance': [float(r['val_distance']) for r in rows]})
     if runs:
         logs[kind] = runs
-fig = learning_curves(logs, path=resolve('results/figures/learning_curves.png'))
-display(fig)"""),
+show(learning_curves(logs), resolve('results/figures/learning_curves.png'))"""),
         md("## How good is the travel-time uncertainty?\nThe 5 networks give a predicted spread for every road. If "
            "they are well calibrated, a 90% interval should contain the real travel time 90% of the time "
            "(dashed line). Checked on test days with normal and with worse traffic."),
         code("""unc = json.load(open(resolve('results/raw/uncertainty_test.json')))
-fig = calibration_plot({'normal traffic': unc['test'], 'worse traffic': unc['test_traffic']},
-                       path=resolve('results/figures/calibration.png'))
-display(fig)
+show(calibration_plot({'normal traffic': unc['test'], 'worse traffic': unc['test_traffic']}),
+     resolve('results/figures/calibration.png'))
 for k, v in unc.items():
     print(f"{k:13s} coverage {v['coverage']}  mean abs. error {v['mae_minutes']:.1f} min  "
           f"corr(predicted std, actual error) {v['corr_std_vs_abs_error']:.2f}")"""),

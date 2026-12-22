@@ -1,0 +1,208 @@
+{
+ "scale": 1.0,
+ "num_customers": 20,
+ "splits": {
+  "train": {
+   "equal class shares": {
+    "passed": true,
+    "detail": "{'random': 33334, 'clustered': 33333, 'mixed': 33333}"
+   },
+   "coords inside grid": {
+    "passed": true,
+    "detail": ""
+   },
+   "depot is node 0, no demand": {
+    "passed": true,
+    "detail": ""
+   },
+   "demand in range": {
+    "passed": true,
+    "detail": ""
+   },
+   "any single order fits in a van": {
+    "passed": true,
+    "detail": "max demand 9 <= capacity 30"
+   },
+   "known-at-start share": {
+    "passed": true,
+    "detail": "10/20 known; mean known 10.00"
+   },
+   "new orders stop before cutoff": {
+    "passed": true,
+    "detail": "max release 300"
+   },
+   "window starts after order appears": {
+    "passed": true,
+    "detail": ""
+   },
+   "windows are non-empty": {
+    "passed": true,
+    "detail": "min width 60"
+   },
+   "every order reachable in time after it appears": {
+    "passed": true,
+    "detail": "min slack from kitchen at release: 10.0 min"
+   },
+   "van can return before closing": {
+    "passed": true,
+    "detail": "latest return 480.0 <= 480"
+   },
+   "traffic seeds unique": {
+    "passed": true,
+    "detail": ""
+   }
+  },
+  "val": {
+   "equal class shares": {
+    "passed": true,
+    "detail": "{'random': 334, 'clustered': 333, 'mixed': 333}"
+   },
+   "coords inside grid": {
+    "passed": true,
+    "detail": ""
+   },
+   "depot is node 0, no demand": {
+    "passed": true,
+    "detail": ""
+   },
+   "demand in range": {
+    "passed": true,
+    "detail": ""
+   },
+   "any single order fits in a van": {
+    "passed": true,
+    "detail": "max demand 9 <= capacity 30"
+   },
+   "known-at-start share": {
+    "passed": true,
+    "detail": "10/20 known; mean known 10.00"
+   },
+   "new orders stop before cutoff": {
+    "passed": true,
+    "detail": "max release 300"
+   },
+   "window starts after order appears": {
+    "passed": true,
+    "detail": ""
+   },
+   "windows are non-empty": {
+    "passed": true,
+    "detail": "min width 60"
+   },
+   "every order reachable in time after it appears": {
+    "passed": true,
+    "detail": "min slack from kitchen at release: 10.0 min"
+   },
+   "van can return before closing": {
+    "passed": true,
+    "detail": "latest return 480.0 <= 480"
+   },
+   "traffic seeds unique": {
+    "passed": true,
+    "detail": ""
+   }
+  },
+  "test": {
+   "equal class shares": {
+    "passed": true,
+    "detail": "{'random': 167, 'clustered': 167, 'mixed': 166}"
+   },
+   "coords inside grid": {
+    "passed": true,
+    "detail": ""
+   },
+   "depot is node 0, no demand": {
+    "passed": true,
+    "detail": ""
+   },
+   "demand in range": {
+    "passed": true,
+    "detail": ""
+   },
+   "any single order fits in a van": {
+    "passed": true,
+    "detail": "max demand 9 <= capacity 30"
+   },
+   "known-at-start share": {
+    "passed": true,
+    "detail": "10/20 known; mean known 10.00"
+   },
+   "new orders stop before cutoff": {
+    "passed": true,
+    "detail": "max release 300"
+   },
+   "window starts after order appears": {
+    "passed": true,
+    "detail": ""
+   },
+   "windows are non-empty": {
+    "passed": true,
+    "detail": "min width 60"
+   },
+   "every order reachable in time after it appears": {
+    "passed": true,
+    "detail": "min slack from kitchen at release: 10.0 min"
+   },
+   "van can return before closing": {
+    "passed": true,
+    "detail": "latest return 480.0 <= 480"
+   },
+   "traffic seeds unique": {
+    "passed": true,
+    "detail": ""
+   }
+  },
+  "test_more": {
+   "equal class shares": {
+    "passed": true,
+    "detail": "{'random': 167, 'clustered': 167, 'mixed': 166}"
+   },
+   "coords inside grid": {
+    "passed": true,
+    "detail": ""
+   },
+   "depot is node 0, no demand": {
+    "passed": true,
+    "detail": ""
+   },
+   "demand in range": {
+    "passed": true,
+    "detail": ""
+   },
+   "any single order fits in a van": {
+    "passed": true,
+    "detail": "max demand 9 <= capacity 30"
+   },
+   "known-at-start share": {
+    "passed": true,
+    "detail": "15/30 known; mean known 15.00"
+   },
+   "new orders stop before cutoff": {
+    "passed": true,
+    "detail": "max release 300"
+   },
+   "window starts after order appears": {
+    "passed": true,
+    "detail": ""
+   },
+   "windows are non-empty": {
+    "passed": true,
+    "detail": "min width 60"
+   },
+   "every order reachable in time after it appears": {
+    "passed": true,
+    "detail": "min slack from kitchen at release: 10.0 min"
+   },
+   "van can return before closing": {
+    "passed": true,
+    "detail": "latest return 480.0 <= 480"
+   },
+   "traffic seeds unique": {
+    "passed": true,
+    "detail": ""
+   }
+  }
+ },
+ "splits_disjoint": true,
+ "all_passed": true
+}
