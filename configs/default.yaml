@@ -1,0 +1,83 @@
+# Default experiment settings. Every script reads this file; command-line
+# flags override single values (see src/config.py).
+
+problem:
+  num_customers: 20        # customers per instance (node 0 is the kitchen)
+  num_vans: 3
+  van_capacity: 30         # meals a van can carry; vans refill at the kitchen
+  horizon: 480             # minutes; the kitchen closes at this time
+  order_cutoff: 300        # no new orders appear after this time
+  service_time: 10         # minutes to hand over an order
+  dynamic_fraction: 0.5    # share of orders that appear during the day
+  demand_min: 1
+  demand_max: 9
+  tw_width_min: 60         # time-window width range (minutes)
+  tw_width_max: 150
+  tw_margin: 10            # every window ends >= this many minutes after the
+                           # earliest expected arrival from the kitchen
+  grid: 100                # Solomon-style square [0, 100] x [0, 100]
+  depot: [50, 50]
+  cluster_std: 7.0
+  num_clusters: [3, 5]
+
+traffic:
+  rush_peaks: [120, 330]   # minutes after opening (morning and evening rush)
+  rush_width: 45
+  rush_amp: 0.6            # travel is up to 60% slower at the peak
+  buckets: 16              # random delays are redrawn every horizon/buckets min
+  sigma_base: 0.08         # log-normal noise on every road
+  sigma_risk: 0.45         # extra noise on roads through risky zones
+  sigma_rush: 0.20         # extra noise during rush hours
+  risk_zones:              # fixed city: [x, y, radius]
+    - [28, 72, 14]
+    - [72, 30, 12]
+    - [55, 58, 9]
+
+env:
+  wait_time: 10            # a waiting van decides again after this many minutes
+  reload_time: 5           # minutes to refill at the kitchen
+  lost_penalty: 1.0        # reward for each lost order: -lost_penalty
+  dist_cost: 0.001         # reward per distance unit: -dist_cost
+
+data:
+  dir: data
+  scale: 1.0               # 0.05 = the 5% dataset
+  sizes: {train: 100000, val: 1000, test: 500}
+  seeds: {train: 1001, val: 2002, test: 3003, test_more: 4004}
+  more_orders_customers: 30   # harder test: more orders, same 3 vans
+  worse_traffic_severity: 1.5 # harder test: heavier traffic than expected
+
+uncertainty:
+  members: 5
+  hidden: 64
+  samples: 300000
+  epochs: 6
+  batch_size: 1024
+  lr: 0.002
+
+model:
+  dim: 64
+  heads: 4
+  layers: 3
+
+ppo:
+  num_envs: 512
+  rollout_steps: 64
+  minibatch_size: 2048
+  epochs: 4
+  gamma: 0.99
+  gae_lambda: 0.95
+  clip: 0.2
+  value_coef: 0.5
+  entropy_coef: 0.01
+  lr: 0.0003
+  max_grad_norm: 0.5
+  total_updates: 300
+  eval_every: 10
+  ckpt_every: 10
+  bf16: false
+  compile: false
+
+hf:
+  dataset_repo: dvrp-solomon-synthetic
+  model_repo: dvrp-graph-rl-checkpoints
