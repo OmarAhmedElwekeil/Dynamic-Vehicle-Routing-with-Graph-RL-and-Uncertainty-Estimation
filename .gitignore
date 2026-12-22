@@ -4,6 +4,5 @@ checkpoints/
 __pycache__/
 *.pyc
 .ipynb_checkpoints/
-results/videos/*.mp4
 runs/
 *.log
