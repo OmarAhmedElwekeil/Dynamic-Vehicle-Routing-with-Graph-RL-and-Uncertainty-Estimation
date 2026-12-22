@@ -9,7 +9,7 @@ GAT stays ahead on harder days with more orders and with heavier traffic. The gr
 the difference (+5 points over an MLP of the same size). Adding travel-time uncertainty features did
 **not** improve service further.
 
-[Short report](REPORT.md) · [Demo notebook](notebooks/demo.ipynb) · [Results notebook](notebooks/results.ipynb)
+[Short report](REPORT.md) · [Project guide](GUIDE.md) · [Demo notebook](notebooks/demo.ipynb) · [Results notebook](notebooks/results.ipynb)
 · [Demo video](results/videos/demo.mp4) · [Assignment](PROJECT.md)
 
 ---
