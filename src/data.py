@@ -160,7 +160,8 @@ def generate(num, cfg, seed, num_customers=None):
         "tw_end": with_depot(tw_end, H).astype(np.int16),
         "service": with_depot(np.full((num, N), s), 0).astype(np.int16),
         "cls": cls.astype(np.int8),
-        "traffic_seed": rng.integers(0, 2 ** 31 - 1, num, dtype=np.int64),
+        # unique within a split and disjoint across splits (split seeds differ)
+        "traffic_seed": (int(seed) * 1_000_000 + rng.permutation(num)).astype(np.int64),
     }
     return data
 

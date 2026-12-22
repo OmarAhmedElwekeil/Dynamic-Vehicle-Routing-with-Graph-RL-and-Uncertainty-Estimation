@@ -59,12 +59,34 @@ def train_speed(kind, train, cfg, device, unc_fn, updates=3):
     return {"sec_per_update": dt, "decisions_per_s": ppo.buf.act.numel() / dt}
 
 
+def learning_check(kind, train, val, cfg, device, unc_fn, updates, variant):
+    """Same seed, same number of updates: compare learning with a speed variant."""
+    import copy
+    c = copy.deepcopy(cfg)
+    c["ppo"]["bf16"], c["ppo"]["compile"] = "bf16" in variant, "compile" in variant
+    c["ppo"]["total_updates"], c["ppo"]["eval_every"], c["ppo"]["ckpt_every"] = updates, updates, 10 ** 9
+    torch.manual_seed(0)
+    env = DVRPEnv(train, c, batch_size=c["ppo"]["num_envs"], device=device, auto_reset=True, sample_seed=0,
+                  unc_fn=unc_fn if kind == "gat_unc" else None)
+    model = build_model(kind, c).to(device)
+    ppo = PPO(model, env, c, resolve(f"runs/_bench_{variant}"), log=lambda m: None,
+              val_env_fn=lambda: DVRPEnv(val, c, device=device, unc_fn=unc_fn if kind == "gat_unc" else None))
+    t0 = time.perf_counter()
+    hist = ppo.train()
+    last = [h["ep_return"] for h in hist[-5:] if "ep_return" in h]
+    return {"variant": variant, "updates": updates, "minutes": (time.perf_counter() - t0) / 60,
+            "train_return_last5": float(sum(last) / max(len(last), 1)), "val_return": hist[-1].get("val_return"),
+            "val_served_pct": hist[-1].get("val_served_pct")}
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--data", default="data/full")
     ap.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
     ap.add_argument("--updates", type=int, default=3)
     ap.add_argument("--variants", nargs="*", default=["fp32", "bf16", "compile", "bf16+compile"])
+    ap.add_argument("--learning-check", nargs="*", default=[], help="variants to compare against fp32")
+    ap.add_argument("--check-updates", type=int, default=30)
     ap.add_argument("--set", nargs="*", default=[])
     args = ap.parse_args()
     cfg = load_config(None, args.set)
@@ -98,6 +120,15 @@ def main():
             print(f"{variant:13s} -> {cfg['ppo']['total_updates']} updates x 3 models = {per_seed:.1f} min per seed, "
                   f"{3 * per_seed:.1f} min for all 9 runs", flush=True)
             res["minutes_all_9_runs"] = 3 * per_seed
+    if args.learning_check:
+        val = D.load_split(os.path.join(resolve(args.data), "val.npz"))
+        out["learning_check"] = []
+        for variant in ["fp32"] + args.learning_check:
+            r = learning_check("gat_unc", train, val, cfg, device, unc_fn, args.check_updates, variant)
+            out["learning_check"].append(r)
+            print(f"learning check {variant:13s}: {r['updates']} updates in {r['minutes']:.1f} min, "
+                  f"train return {r['train_return_last5']:.3f}, val return {r['val_return']:.3f}, "
+                  f"val served {r['val_served_pct']:.1f}%", flush=True)
     os.makedirs(resolve("results"), exist_ok=True)
     with open(resolve("results/benchmark.json"), "w") as f:
         json.dump(out, f, indent=1)

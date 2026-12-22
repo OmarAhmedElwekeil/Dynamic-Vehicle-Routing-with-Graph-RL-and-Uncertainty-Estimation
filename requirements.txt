@@ -1,0 +1,11 @@
+torch>=2.3
+numpy>=1.26
+matplotlib>=3.8
+pyyaml>=6.0
+ortools>=9.10
+huggingface_hub>=0.25
+pytest>=8.0
+jupyter
+nbconvert>=7.0
+nbformat>=5.9
+ipykernel
